@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzvvhm0";
+const VERSION = "mxzwsg5a";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -202,7 +202,7 @@ const up = () => 'fjuecon-debate/' + room + '/up';
 const send = () => net && net.publish(up(), { k: 'v', p: pid, ver: me.ver, v: me.v });
 
 function vote(s) {
-  if (!S || S.ph !== 'q' || me.v[S.cur] === s) return;
+  if (!S || S.ph !== 'q' || S.closed || me.v[S.cur] === s) return;
   me.v[S.cur] = s; me.ver++; store(); send(); render(true);
   if (navigator.vibrate) navigator.vibrate(30);
 }
@@ -215,18 +215,18 @@ setInterval(() => { if (cheer && net && net.publish(up(), { k: 'c', p: pid, s: c
 
 function render(force) {
   if (!S) return;
-  $('prog').textContent = S.ph === 'q' || S.ph === 'rev' ? `第 ${S.cur + 1} / ${TOPICS.length} 題` : S.n + ' 人';
+  $('prog').textContent = S.ph === 'q' ? `第 ${S.cur + 1} / ${TOPICS.length} 題${S.closed ? '・時間到' : S.left != null ? `・剩 ${S.left} 秒` : ''}` : S.n + ' 人';
   const mine = me.v[S.cur], acked = me.acked >= me.ver;
-  const key = JSON.stringify([S.ph, S.cur, mine, S.ph === 'lobby' ? S.n : 0, S.ph === 'end' ? S.r : 0]);
-  if (key === last && !force) { const m = $('msg'); if (m) m.textContent = msg(mine, acked); return; }
+  const key = JSON.stringify([S.ph, S.cur, mine, !!S.closed, S.ph === 'lobby' ? S.n : 0, S.ph === 'end' ? S.r : 0]);
+  if (key === last && !force) { const m = $('msg'); if (m && !S.closed) m.textContent = msg(mine, acked); return; }
   const fresh = !last || JSON.parse(last)[0] !== S.ph || JSON.parse(last)[1] !== S.cur; last = key;
   const t = TOPICS[S.cur];
   let h;
   if (S.ph === 'lobby') h = `<div class="duo">${chara('g', 'talk')}${chara('b', 'talk')}</div><h1>你已經進入擂台！</h1>
     <p>等一下 ${NAMES.g} 和 ${NAMES.b} 會輪流介紹輔大經濟的特色，每一題選出你比較心動的一邊。</p><p class="note">目前 ${S.n} 人加入，請不要關掉這一頁。</p>`;
   else if (S.ph === 'q') h = `<span class="tag">第 ${S.cur + 1} 題</span><h1>${esc(t.t)}</h1><p class="ask">聽完兩邊介紹，你比較心動哪一個？</p>
-    ${['g', 'b'].map(s => `<button class="card ${s} ${mine === s ? 'on' : mine ? 'off' : ''}" onclick="vote('${s}')">${chara(s, mine === s ? 'win' : 'idle')}<span><span class="nm">${NM(s)}</span><big>${esc(t[s][0])}</big><small>${esc(t[s][1])}</small></span></button>`).join('')}
-    <p id="msg">${msg(mine, acked)}</p>${mine ? `<button class="cheer ${mine}" onclick="tap(event)">幫 ${NM(mine)} 加油 ${mine === 'g' ? '💗' : '💙'}（一直按！）</button>` : ''}`;
+    ${['g', 'b'].map(s => `<button class="card ${s} ${mine === s ? 'on' : mine || S.closed ? 'off' : ''}" onclick="vote('${s}')" ${S.closed ? 'disabled' : ''}>${chara(s, mine === s ? 'win' : 'idle')}<span><span class="nm">${NM(s)}</span><big>${esc(t[s][0])}</big><small>${esc(t[s][1])}</small></span></button>`).join('')}
+    <p id="msg">${S.closed ? '⏰ 時間到，這一題投票結束，等下一題' : msg(mine, acked)}</p>${mine && !S.closed ? `<button class="cheer ${mine}" onclick="tap(event)">幫 ${NM(mine)} 加油 ${mine === 'g' ? '💗' : '💙'}（一直按！）</button>` : ''}`;
   else if (S.ph === 'rev') {
     const r = S.r[S.cur] || [0, 0], g = pct(r[0], r[1]), w = r[0] > r[1] ? 'g' : r[1] > r[0] ? 'b' : '';
     const same = mine === 'g' ? g : 100 - g; // 沒有對錯，只說有多少人和你一樣

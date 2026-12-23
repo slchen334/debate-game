@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzvvhm0";
+const VERSION = "mxzwsg5a";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -2437,7 +2437,16 @@ header h1 small{font-size:1rem;color:#FFC93C;margin-left:.6rem}
 .score b{font-size:2.4rem;line-height:1;min-width:2.2rem;text-align:center;border-radius:.6rem;padding:.1rem .4rem}
 .score b{background:#FFB400;color:var(--ink)}.score span{font-size:1.15rem}
 .score i{font-style:normal;color:#FFC93C}
-main{display:grid;grid-template-columns:17.5rem 1fr;min-height:0}
+main{position:relative;display:grid;grid-template-columns:17.5rem 1fr;min-height:0}
+.timer{position:absolute;left:50%;bottom:.5rem;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:.6rem}
+body.ph-q .timer{display:flex}
+.clock{display:flex;align-items:baseline;justify-content:center;gap:.2rem;min-width:7.5rem;padding:.15rem 1.2rem;background:#fff;border:5px solid var(--ink);border-radius:2rem;box-shadow:0 5px 0 var(--ink);cursor:pointer;font-weight:700}
+.clock b{font-size:2.6rem;line-height:1.1;font-variant-numeric:tabular-nums}.clock small{font-size:1.1rem}
+.clock.idle{background:#FFF6C8}.clock.idle:before{content:"⏱";font-size:1.6rem;align-self:center}
+.clock.run{background:#fff}.clock.hurry{background:#E0245E;color:#fff;animation:bump .5s infinite}
+.clock.done{background:var(--ink);color:#FFC93C}
+.durs{display:flex;gap:.3rem}.durs button{font-size:.95rem;padding:.25rem .7rem;border:3px solid var(--ink);color:var(--ink);background:#fff8}.durs button.on{background:#FFB400}
+.timer.running .durs{display:none}
 /* 左邊：10 題列表 */
 ol{list-style:none;margin:0;padding:.8rem .6rem .8rem 1rem;display:flex;flex-direction:column;gap:.38rem;overflow:hidden}
 ol li{display:flex;align-items:center;gap:.5rem;background:#fff8;border:3px solid transparent;border-radius:.9rem;padding:.28rem .6rem;font-size:1.08rem;opacity:.55;transition:.3s}
@@ -2649,7 +2658,9 @@ button:disabled{opacity:.35;cursor:default}
 </style></head><body>
 <header><h1>輔大經濟 特色擂台賽<small>哪個特色讓你最心動？</small></h1>
   <div class="score"><span>已收到</span><b id="sg">0</b><span>票　第</span><b id="sb">–</b><span>/ 10 題</span></div></header>
-<main><ol id="list"></ol><section class="stage" id="stage"></section></main>
+<main><ol id="list"></ol><section class="stage" id="stage"></section>
+  <div class="timer" id="timer"><div class="clock" id="clock" title="點一下開始倒數"><b id="sec">30</b><small id="tlab">秒</small></div>
+    <div class="durs" id="durs"><button data-d="10">10 秒</button><button data-d="30">30 秒</button><button data-d="60">1 分鐘</button></div></div></main>
 <footer><div class="mq" id="mq" title="放大 QR code"></div><span id="info"></span><span class="grow"></span>
   <button id="snd" title="音效">🔊</button><button id="back">上一步</button><button id="reset">重新開始</button><button class="go" id="go">開始</button></footer>
 <div class="bigqr" id="bigqr"><div><div id="qr2"></div></div><p>手機掃碼，加入擂台</p></div>
@@ -2678,8 +2689,10 @@ function score() { const s = { g: 0, b: 0 }; TOPICS.forEach((_, i) => { if (show
 const ctl = {
   start() { if (S.ph === 'lobby') { S.ph = 'q'; S.cur = 0; S.sp = ''; } },
   reveal() { if (S.ph === 'q') { S.ph = 'rev'; S.sp = ''; } },
-  next() { if (S.ph !== 'q') return; if (S.cur < TOPICS.length - 1) { S.cur++; S.sp = ''; } else S.ph = 'end'; }, // 10 題後 end：10 條長條，請主任講解
-  back() { if (S.ph === 'end') S.ph = 'q'; else if (S.ph === 'q' && S.cur > 0) { S.cur--; S.sp = ''; } }, // 按錯時退回一步，票數不會消失
+  next() { if (S.ph !== 'q') return; S.te = 0; S.closed = false; if (S.cur < TOPICS.length - 1) { S.cur++; S.sp = ''; } else S.ph = 'end'; }, // 10 題後 end：10 條長條，請主任講解
+  back() { S.te = 0; S.closed = false; if (S.ph === 'end') S.ph = 'q'; else if (S.ph === 'q' && S.cur > 0) { S.cur--; S.sp = ''; } },
+  // 計時器：每一題同樣的秒數（10 秒、30 秒、1 分鐘），時間到這一題就不能再投
+  timer() { if (S.ph === 'q' && !S.te && !S.closed) S.te = Date.now() + DUR * 1000; }, // 按錯時退回一步，票數不會消失
   speak(w) { if (S.ph === 'q') S.sp = S.sp === w ? '' : w; },
   reset() { restored = false; S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' }; room = randomId(5); if (net) { net.stop(); net = null; online = false; urls = []; go(); } }
 };
@@ -2695,7 +2708,7 @@ function receive(m) {
     if (m.ver > p.ver) {
       p.ver = m.ver;
       const now = m.v[S.cur];
-      if (S.ph === 'q' && (now === 'g' || now === 'b') && p.v[S.cur] !== now) { if (p.v[S.cur]) S.sw[S.cur]++; p.v[S.cur] = now; } // 只算正在投票的這一題
+      if (S.ph === 'q' && (!S.closed || Date.now() < S.te + 1500) && (now === 'g' || now === 'b') && p.v[S.cur] !== now) { if (p.v[S.cur]) S.sw[S.cur]++; p.v[S.cur] = now; } // 只算正在投票的這一題
     }
     recent.set(m.p.slice(0, 8), [p.ver, Date.now()]);
   } else if (m.k === 'c' && (m.s === 'g' || m.s === 'b') && (S.ph === 'q' || S.ph === 'rev')) {
@@ -2710,12 +2723,16 @@ function state() {
   const a = {}; const t = Date.now();
   recent.forEach(([v, at], k) => { if (t - at < 10000) a[k] = v; else recent.delete(k); });
   return {
-    ph: S.ph, cur: S.cur, sp: S.sp, n: Object.keys(S.players).length,
+    ph: S.ph, cur: S.cur, sp: S.sp, n: Object.keys(S.players).length, left: left(), closed: !!S.closed,
     c: count(S.cur), nv: count(S.cur)[0] + count(S.cur)[1], tot: TOPICS.map((_, i) => i <= S.cur ? count(i)[0] + count(i)[1] : 0), // 只給總票數，10 題後才公布比例
     r: TOPICS.map((_, i) => shown(i) ? count(i) : null), sw: S.sw, sc: score(), a
   };
 }
+let DUR = +localStorage.getItem('debate-dur') || 30;
+const left = () => S.te ? Math.max(0, Math.ceil((S.te - Date.now()) / 1000)) : null;
+function tickTimer() { if (S.ph === 'q' && S.te && !S.closed && Date.now() >= S.te) { S.closed = true; window.onTimeUp && onTimeUp(); } }
 function flush() {
+  tickTimer();
   if (!online) return;
   const o = state(), j = JSON.stringify(o);
   if (j === lastJ && Date.now() - lastAt < 2000) return;
@@ -2767,7 +2784,8 @@ function qr(el, url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); el.in
 function render() {
   const o = state(), url = urls[0] || '';
   if (url !== qrFor) { qrFor = url; if (url) { qr($('mq'), url); qr($('qr2'), url); } else $('mq').innerHTML = ''; }
-  document.body.classList.toggle('ph-end', o.ph !== 'lobby');
+  document.body.classList.toggle('ph-end', o.ph !== 'lobby'); document.body.classList.toggle('ph-q', o.ph === 'q');
+  showTimer(o);
   $('sg').textContent = o.ph === 'lobby' ? 0 : o.tot.reduce((n, x) => n + x, 0); $('sb').textContent = o.ph === 'lobby' ? '–' : o.ph === 'end' ? 10 : o.cur + 1;
   $('info').innerHTML = (online ? `${o.n} 人已加入${restored ? '　<span class="warn">（這是接回的上一場；要開新的一場，請連按兩次「重新開始」）</span>' : ''}` : `<span class="warn">${esc(problem || '連線中…')}</span>`);
   // 左邊列表
@@ -2778,7 +2796,7 @@ function render() {
   }).join('');
   // 按鈕
   const go = $('go');
-  go.textContent = { lobby: '開始第 1 題', q: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '揭曉 10 題結果 ✨', end: '🎤 主任講解' }[o.ph];
+  go.textContent = o.ph === 'q' && o.left === null && !o.closed ? '開始倒數 ⏱' : { lobby: '開始第 1 題', q: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '揭曉 10 題結果 ✨', end: '🎤 主任講解' }[o.ph];
   go.disabled = busy || o.ph === 'end' || (o.ph === 'lobby' && !online);
   $('back').disabled = !(o.ph === 'end' || (o.ph === 'q' && o.cur > 0));
   // 舞台（內容沒變就不重畫，動畫才不會一直重來）
@@ -2859,6 +2877,7 @@ let busy = false;
 $('go').onclick = () => {
   if (busy) return; const p = S.ph;
   if (p === 'lobby') { ctl.start(); ding(); }
+  else if (p === 'q' && !S.te && !S.closed) { ctl.timer(); ding(); } // 兩位講完，開始倒數
   else if (p === 'q' && S.cur < TOPICS.length - 1) { ctl.next(); ding(); } // 不揭曉，直接下一題
   else if (p === 'q') { // 10 題都投完：打鼓，再一條一條揭曉
     busy = true; $('go').disabled = true; drumroll(2.4); $('stage').classList.add('shake');
@@ -2867,6 +2886,21 @@ $('go').onclick = () => {
   }
   render();
 };
+// 計時器
+function showTimer(o) {
+  if (o.ph !== 'q') return;
+  const c = $('clock'), run = o.left !== null && !o.closed;
+  $('timer').classList.toggle('running', o.left !== null || o.closed);
+  $('sec').textContent = o.closed ? '時間到！' : o.left !== null ? o.left : DUR >= 60 ? DUR / 60 : DUR;
+  $('tlab').textContent = o.closed ? '' : o.left === null && DUR >= 60 ? '分鐘' : '秒';
+  c.className = 'clock ' + (o.closed ? 'done' : !run ? 'idle' : o.left <= 5 ? 'hurry' : 'run');
+  if (run && o.left <= 5 && o.left > 0 && o.left !== lastTick) { lastTick = o.left; tone(1200, 0, .08, 'sine', .15); }
+  document.querySelectorAll('#durs button').forEach(b => b.classList.toggle('on', +b.dataset.d === DUR));
+}
+let lastTick = 0;
+window.onTimeUp = () => { [0, .25, .5].forEach(t => tone(660, t, .2, 'square', .14)); render(); };
+$('clock').onclick = () => { if (!S.te && !S.closed) { ctl.timer(); ding(); render(); } };
+document.querySelectorAll('#durs button').forEach(b => b.onclick = () => { DUR = +b.dataset.d; localStorage.setItem('debate-dur', DUR); render(); });
 $('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; };
 $('back').onclick = () => { ctl.back(); render(); };
 let armed = 0;
