@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzv8r04";
+const VERSION = "mxzvo2gs";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -2580,6 +2580,8 @@ ol li.now .no{background:#FFB400;color:var(--ink)}
 .truth .boss{margin:0;font-size:1.35rem;white-space:nowrap;animation:pop .6s 5.6s both}
 .truth .banner{font-size:1.4rem;margin:0;animation:pop .6s 5.3s both}
 .truth .stamp{top:50%;font-size:3.6rem}
+.crown{position:absolute;left:50%;top:-1.4rem;transform:translateX(-50%) rotate(-6deg);width:auto!important;background:#fff;border:3px solid var(--ink);border-radius:1rem;padding:0 .6rem;font-size:1.05rem;font-weight:700;color:#E0245E;white-space:nowrap;z-index:3;box-shadow:0 3px 0 var(--ink)}
+.row small.n{font-size:.78rem;color:#888;font-weight:400;margin:0 .3rem}
 /* 揭曉的印章 */
 .duel{position:relative}
 .stamp{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-8deg);z-index:5;background:#fff;color:#E0245E;border:.4rem solid #E0245E;border-radius:1.2rem;padding:.5rem 1.4rem;font-size:2.6rem;line-height:1.2;font-weight:700;text-align:center;box-shadow:0 0 0 .35rem #fff,0 10px 0 .35rem var(--ink);animation:stamp .55s cubic-bezier(.2,1.8,.4,1) both,kbob 1.2s .6s ease-in-out infinite alternate}
@@ -2741,8 +2743,8 @@ try { // 用 Worker 計時：切到其他視窗時，瀏覽器不會讓廣播變
 </script>
 <script>
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-$('ng').textContent = NAMES.g + '（女生）'; $('nb').textContent = NAMES.b + '（男生）';
-const CROWN = `<svg class="crown" viewBox="0 0 120 80"><path d="M10 70 4 18 34 42 60 6 86 42 116 18 110 70Z" fill="#FFB400" stroke="#1B1436" stroke-width="7" stroke-linejoin="round"/><circle cx="60" cy="50" r="9" fill="#F0457A" stroke="#1B1436" stroke-width="3"/></svg>`;
+$('ng').textContent = NAMES.g + ' 人氣'; $('nb').textContent = NAMES.b + ' 人氣';
+const CROWN = `<div class="crown pop">💗 人氣</div>`; // 不是「贏」，只是比較多人選（兩個都是對的）
 const RING = `<svg class="ring" viewBox="0 0 1000 560" preserveAspectRatio="none"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   <g class="beam"><path d="M300 0 160 560H440Z" fill="url(#bm)"/></g><g class="beam beam2"><path d="M700 0 560 560H840Z" fill="url(#bm)"/></g>
   <path d="M40 470H960L1000 560H0Z" fill="#20B2AA" stroke="#1B1436" stroke-width="5"/><path d="M40 470H960" stroke="#fff" stroke-width="4" stroke-dasharray="14 10"/>
@@ -2761,7 +2763,7 @@ function render() {
   // 左邊列表
   $('list').innerHTML = TOPICS.map((t, i) => {
     const r = o.r[i], cls = i === o.cur && o.ph !== 'lobby' && o.ph !== 'end' ? 'now' : r ? 'done' : '';
-    const res = !r ? '' : o.ph === 'truth' ? `<span class="res both">✔ 兩個都有</span>` : r[0] === r[1] ? `<span class="res" style="background:#888;color:#fff">平手</span>` : `<span class="res" style="background:var(--${r[0] > r[1] ? 'pink' : 'blue'});color:#fff">${r[0] > r[1] ? NAMES.g : NAMES.b} 贏</span>`;
+    const res = !r ? '' : o.ph === 'truth' ? `<span class="res both">✔ 兩個都有</span>` : r[0] === r[1] ? `<span class="res" style="background:#888;color:#fff">平手</span>` : `<span class="res" style="background:var(--${r[0] > r[1] ? 'pink' : 'blue'});color:#fff">${r[0] > r[1] ? NAMES.g : NAMES.b} 較多人選</span>`;
     return `<li class="${cls}"><span class="no">${i + 1}</span><span class="tt">${esc(t.t)}</span>${res}</li>`;
   }).join('');
   // 按鈕
@@ -2783,14 +2785,14 @@ function row(o, tp, i, truth) {
     if (i > o.cur) return `<div class="row later"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span></div>`;
     const now = i === o.cur && (o.ph === 'q' || o.ph === 'rev'), rr = o.r[i], g = rr ? pct(rr[0], rr[1]) : 50, win = rr ? (rr[0] > rr[1] ? 'g' : rr[1] > rr[0] ? 'b' : '') : '';
     return `<div class="row ${now ? 'now' : ''}"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span>
-      <span class="fg ${win === 'g' || truth ? 'win' : ''}">${win === 'g' && !truth ? '👑' : ''}${esc(tp.g[0])}</span>
+      <span class="fg ${win === 'g' || truth ? 'win' : ''}">${esc(tp.g[0])}${rr && !now ? `<small class="n">${rr[0]}票</small>` : ''}</span>
       <span class="rb ${rr || now ? '' : 'empty'}"${now ? ' id="bar"' : ''}><i class="bg"${now ? ' id="bg"' : ''} style="width:${g}%">${rr && rr[0] ? g + '%' : ''}</i><i class="bb"${now ? ' id="bb"' : ''} style="width:${100 - g}%">${rr && rr[1] ? 100 - g + '%' : ''}</i>${now ? '<b class="knot" id="knot">🎀</b>' : ''}</span>
-      <span class="fb ${win === 'b' || truth ? 'win' : ''}">${esc(tp.b[0])}${win === 'b' && !truth ? '👑' : ''}</span>${truth ? `<span class="ok" style="animation-delay:${2.8 + i * .25}s">✔ 都有</span>` : ''}</div>`;
+      <span class="fb ${win === 'b' || truth ? 'win' : ''}">${rr && !now ? `<small class="n">${rr[1]}票</small>` : ''}${esc(tp.b[0])}</span>${truth ? `<span class="ok" style="animation-delay:${2.8 + i * .25}s">✔ 都有</span>` : ''}</div>`;
   }
 function duel(o) {
   // 上面：10 題的長條，每一題新增一條；下面：小經和小濟介紹這一題
   const t = TOPICS[o.cur], r = o.r[o.cur], w = r ? (r[0] > r[1] ? 'g' : r[1] > r[0] ? 'b' : 'tie') : '';
-  const mood = s => w ? (w === 'tie' || w === s ? 'win' : 'lose') : o.sp === s ? 'talk' : 'idle';
+  const mood = s => w ? (w === 'tie' || w === s ? 'win' : 'talk') : o.sp === s ? 'talk' : 'idle'; // 沒有輸家：兩邊都開心
   const cls = s => ['side', s, o.sp === s ? 'talking' : o.sp ? 'quiet' : ''].join(' ');
   const side = s => `<div class="${cls(s)}" onclick="ctl.speak('${s}');render()"><div class="who">${w === s ? CROWN : ''}<span id="a${s}" data-m="${mood(s)}">${chara(s, mood(s))}</span><span class="nm">${s === 'g' ? NAMES.g : NAMES.b}</span><div class="hearts" id="h${s}"></div><b class="cnt" id="k${s}">0</b></div>
     <div class="bubble pop"><big>${esc(t[s][0])}</big><span>${esc(t[s][1])}</span><div class="crowd" id="c${s}"></div></div></div>`;
@@ -2820,13 +2822,13 @@ function tug(o) {
     ['g', 'b'].forEach(s => { const el = $('a' + s), m = lead === s ? 'talk' : 'idle'; if (el && el.dataset.m !== m) { el.dataset.m = m; el.innerHTML = chara(s, m); } }); }
   if (!r) { $('tp').innerHTML = `手機投票中… 已投 <b>${o.nv}</b> / ${o.n} 人　<small>（點角色可切換誰在說話）</small>`; return; }
   const w = r[0] > r[1] ? NAMES.g : r[1] > r[0] ? NAMES.b : '';
-  $('tp').innerHTML = `${NAMES.g} <b>${r[0]}</b> 票 : <b>${r[1]}</b> 票 ${NAMES.b}　${w ? `🎉 這一題 <b>${w}</b> 贏！` : '平手！'}${o.sw[o.cur] ? `　（${o.sw[o.cur]} 人被說服換邊）` : ''}`;
+  $('tp').innerHTML = `${NAMES.g} <b>${r[0]}</b> 票 : <b>${r[1]}</b> 票 ${NAMES.b}　${w ? `這一題比較多人選 <b>${w}</b> ${w === NAMES.g ? '💗' : '💙'}` : '兩邊一樣多人選！'}${o.sw[o.cur] ? `　（${o.sw[o.cur]} 人被說服換邊）` : ''}`;
 }
 function end(o) {
   const sc = o.sc, champ = sc.g > sc.b ? 'g' : sc.b > sc.g ? 'b' : '';
-  return `<div class="final">${RING}<h2 class="pop">10 題結果　<span class="g">${NAMES.g} ${sc.g}</span> : <span class="b">${sc.b} ${NAMES.b}</span></h2>
+  return `<div class="final">${RING}<h2 class="pop">10 題投票結果　<small>較多人選的題數</small>　<span class="g">${NAMES.g} ${sc.g}</span> : <span class="b">${sc.b} ${NAMES.b}</span></h2>
     <div class="rows big">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div>
-    <div class="foot"><span class="mini">${champ ? CROWN : ''}${chara(champ || 'g', 'win')}</span><p class="tease">${champ ? `${champ === 'g' ? NAMES.g + '（女生）' : NAMES.b + '（男生）'}贏比較多題！` : '平手！'}　……可是，等一下！</p><span class="mini">${chara(champ === 'g' ? 'b' : champ === 'b' ? 'g' : 'b', champ ? 'lose' : 'win')}</span></div></div>`;
+    <div class="foot"><span class="mini">${chara('g', 'win')}</span><p class="tease">${champ ? `${champ === 'g' ? NAMES.g : NAMES.b} 有比較多題比較多人選` : '兩邊一樣受歡迎'}　……可是，到底哪一邊才對呢？🤔</p><span class="mini">${chara('b', 'win')}</span></div></div>`;
 }
 function truth(o) {
   const total = o.r.reduce((n, r) => n + (r ? r[0] + r[1] : 0), 0);

@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzv8r04";
+const VERSION = "mxzvo2gs";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -229,18 +229,19 @@ function render(force) {
     <p id="msg">${msg(mine, acked)}</p>${mine ? `<button class="cheer ${mine}" onclick="tap(event)">幫 ${NM(mine)} 加油 ${mine === 'g' ? '💗' : '💙'}（一直按！）</button>` : ''}`;
   else if (S.ph === 'rev') {
     const r = S.r[S.cur] || [0, 0], g = pct(r[0], r[1]), w = r[0] > r[1] ? 'g' : r[1] > r[0] ? 'b' : '';
-    const say = !mine ? '這一題你沒有投到，下一題記得選喔！' : !w ? '平手！兩邊一樣心動 🤝' : w === mine ? `你投的 ${NM(mine)} 贏了！🎉` : `${NM(w)} 贏了，你的 ${NM(mine)} 下一題再加油！`;
-    h = `<span class="tag">第 ${S.cur + 1} 題・結果</span><h1>${esc(t.t)}</h1><div class="hero">${chara(w || 'g', w ? 'win' : 'idle')}</div>
+    const same = mine === 'g' ? g : 100 - g; // 沒有對錯，只說有多少人和你一樣
+    const say = !mine ? '這一題你沒有投到，下一題記得選喔！' : `你和 ${same}% 的同學一樣，選了 ${NM(mine)} ${mine === 'g' ? '💗' : '💙'}`;
+    h = `<span class="tag">第 ${S.cur + 1} 題・結果</span><h1>${esc(t.t)}</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
       <div class="bar"><div class="bg" style="width:${g}%">${r[0] ? g + '%' : ''}</div><div class="bb" style="width:${100 - g}%">${r[1] ? 100 - g + '%' : ''}</div></div>
       <p style="text-align:center;font-size:22px;font-weight:700">${say}</p><p class="note" style="text-align:center">看大螢幕，等下一題</p>
       ${mine ? `<button class="cheer ${mine}" onclick="tap(event)">幫 ${NM(mine)} 加油 ${mine === 'g' ? '💗' : '💙'}</button>` : ''}`;
-    if (mine && w === mine && party !== S.cur) { party = S.cur; setTimeout(confetti, 200); }
+    if (mine && party !== S.cur) { party = S.cur; setTimeout(confetti, 200); }
   } else if (S.ph === 'end') {
     let same = 0, n = 0; TOPICS.forEach((_, i) => { const r = S.r[i], v = me.v[i]; if (r && v) { n++; if ((v === 'g' && r[0] >= r[1]) || (v === 'b' && r[1] >= r[0])) same++; } });
     const sc = S.sc, w = sc.g > sc.b ? 'g' : sc.b > sc.g ? 'b' : '';
-    h = `<h1>10 題結束！</h1><div class="hero">${w ? chara(w, 'win') : `<div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>`}</div>
-      <p style="text-align:center;font-size:22px;font-weight:700">${NAMES.g} ${sc.g} : ${sc.b} ${NAMES.b}　${w ? NM(w) + ' 贏比較多題！' : '平手！'}</p>
-      <p>你投了 ${n} 題，其中 <b class="big">${same}</b> 題和大多數同學一樣心動。</p><p class="note">可是……等一下，看大螢幕 👀</p>`;
+    h = `<h1>10 題結束！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
+      <p style="text-align:center;font-size:22px;font-weight:700">較多人選的題數　${NAMES.g} ${sc.g} : ${sc.b} ${NAMES.b}</p>
+      <p>你投了 ${n} 題，其中 <b class="big">${same}</b> 題和大多數同學一樣心動。</p><p class="note">到底哪一邊才對呢？看大螢幕 👀</p>`;
   } else if (S.ph === 'truth') { // 揭曉：兩邊說的都是輔大經濟
     const list = TOPICS.map((t, i) => { const v = me.v[i]; return `<li><b>${esc(t.t)}</b><span class="${v === 'g' ? 'pk' : ''}">💗 ${esc(t.g[0])}</span><span class="${v === 'b' ? 'pk' : ''}">💙 ${esc(t.b[0])}</span></li>`; }).join('');
     h = `<h1>其實……兩個都對！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
