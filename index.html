@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzvo2gs";
+const VERSION = "mxzvvhm0";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -217,7 +217,7 @@ function render(force) {
   if (!S) return;
   $('prog').textContent = S.ph === 'q' || S.ph === 'rev' ? `第 ${S.cur + 1} / ${TOPICS.length} 題` : S.n + ' 人';
   const mine = me.v[S.cur], acked = me.acked >= me.ver;
-  const key = JSON.stringify([S.ph, S.cur, mine, S.ph === 'lobby' ? S.n : 0, S.ph === 'rev' || S.ph === 'end' || S.ph === 'truth' ? S.r : 0]);
+  const key = JSON.stringify([S.ph, S.cur, mine, S.ph === 'lobby' ? S.n : 0, S.ph === 'end' ? S.r : 0]);
   if (key === last && !force) { const m = $('msg'); if (m) m.textContent = msg(mine, acked); return; }
   const fresh = !last || JSON.parse(last)[0] !== S.ph || JSON.parse(last)[1] !== S.cur; last = key;
   const t = TOPICS[S.cur];
@@ -236,19 +236,12 @@ function render(force) {
       <p style="text-align:center;font-size:22px;font-weight:700">${say}</p><p class="note" style="text-align:center">看大螢幕，等下一題</p>
       ${mine ? `<button class="cheer ${mine}" onclick="tap(event)">幫 ${NM(mine)} 加油 ${mine === 'g' ? '💗' : '💙'}</button>` : ''}`;
     if (mine && party !== S.cur) { party = S.cur; setTimeout(confetti, 200); }
-  } else if (S.ph === 'end') {
-    let same = 0, n = 0; TOPICS.forEach((_, i) => { const r = S.r[i], v = me.v[i]; if (r && v) { n++; if ((v === 'g' && r[0] >= r[1]) || (v === 'b' && r[1] >= r[0])) same++; } });
-    const sc = S.sc, w = sc.g > sc.b ? 'g' : sc.b > sc.g ? 'b' : '';
-    h = `<h1>10 題結束！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
-      <p style="text-align:center;font-size:22px;font-weight:700">較多人選的題數　${NAMES.g} ${sc.g} : ${sc.b} ${NAMES.b}</p>
-      <p>你投了 ${n} 題，其中 <b class="big">${same}</b> 題和大多數同學一樣心動。</p><p class="note">到底哪一邊才對呢？看大螢幕 👀</p>`;
-  } else if (S.ph === 'truth') { // 揭曉：兩邊說的都是輔大經濟
+  } else if (S.ph === 'end') { // 10 題結束：自己的心動清單（沒有對錯）
     const list = TOPICS.map((t, i) => { const v = me.v[i]; return `<li><b>${esc(t.t)}</b><span class="${v === 'g' ? 'pk' : ''}">💗 ${esc(t.g[0])}</span><span class="${v === 'b' ? 'pk' : ''}">💙 ${esc(t.b[0])}</span></li>`; }).join('');
-    h = `<h1>其實……兩個都對！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
-      <p style="text-align:center;font-size:21px;font-weight:700">20 個特色，<span style="color:#E0245E">輔大經濟全部都有</span> ✔</p>
-      <p class="note">底色是你投的；沒投的那一邊，輔大經濟也有喔！可以截圖留念 📸</p><ul class="mylist">${list}</ul>
-      <p class="note" style="text-align:center">看大螢幕，聽主任講解 🎤</p>`;
-    if (party !== 'truth') { party = 'truth'; setTimeout(confetti, 300); }
+    h = `<h1>10 題結束！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
+      <p style="text-align:center;font-size:20px;font-weight:700">看大螢幕，聽主任講解 🎤</p>
+      <p class="note">你的心動清單（底色是你選的），可以截圖留念 📸</p><ul class="mylist">${list}</ul>`;
+    if (party !== 'end') { party = 'end'; setTimeout(confetti, 300); }
   }
   $('app').innerHTML = h; $('app').className = fresh ? 'anim' : '';
 }

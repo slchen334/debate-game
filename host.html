@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "mxzvo2gs";
+const VERSION = "mxzvvhm0";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -2435,7 +2435,7 @@ header h1{margin:0;font-size:1.9rem;letter-spacing:.08em;flex:1;color:#FFC93C;te
 header h1 small{font-size:1rem;color:#FFC93C;margin-left:.6rem}
 .score{display:flex;align-items:center;gap:.7rem;font-size:1.5rem;font-weight:700}
 .score b{font-size:2.4rem;line-height:1;min-width:2.2rem;text-align:center;border-radius:.6rem;padding:.1rem .4rem}
-.score .g b{background:var(--pink)}.score .b b{background:var(--blue)}
+.score b{background:#FFB400;color:var(--ink)}.score span{font-size:1.15rem}
 .score i{font-style:normal;color:#FFC93C}
 main{display:grid;grid-template-columns:17.5rem 1fr;min-height:0}
 /* 左邊：10 題列表 */
@@ -2572,7 +2572,9 @@ ol li.now .no{background:#FFB400;color:var(--ink)}
 .final .rows.big .row{height:2.25rem;font-size:1.2rem;grid-template-columns:1.9rem 9rem 1fr 2fr 1fr;animation:rowin .5s cubic-bezier(.3,1.5,.5,1) both}
 .final .rows.big .row .rb{height:1.7rem}.final .rows.big .row .rb i{font-size:1rem}
 .final h2 .g{color:#C2185B}.final h2 .b{color:#1565C0}
-.final .foot{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-top:.2rem}
+.final .foot{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin-top:.3rem}
+.final .foot .boss{margin:0;font-size:1.8rem;padding:.5rem 1.6rem}
+.final h2 small{font-size:1.2rem;font-weight:400}
 .final .foot .mini{position:relative}.final .foot svg.chara{height:5.6rem;width:auto;overflow:visible}.final .foot .crown{width:3.2rem;top:-1.4rem}
 .truth .rows.big .row{grid-template-columns:1.9rem 9rem 1fr 2fr 1fr 4.6rem}
 .truth .ok{background:#20B2AA;color:#fff;font-weight:700;border-radius:.8rem;text-align:center;font-size:1rem;animation:okin .4s cubic-bezier(.2,1.8,.4,1) both}
@@ -2582,6 +2584,15 @@ ol li.now .no{background:#FFB400;color:var(--ink)}
 .truth .stamp{top:50%;font-size:3.6rem}
 .crown{position:absolute;left:50%;top:-1.4rem;transform:translateX(-50%) rotate(-6deg);width:auto!important;background:#fff;border:3px solid var(--ink);border-radius:1rem;padding:0 .6rem;font-size:1.05rem;font-weight:700;color:#E0245E;white-space:nowrap;z-index:3;box-shadow:0 3px 0 var(--ink)}
 .row small.n{font-size:.78rem;color:#888;font-weight:400;margin:0 .3rem}
+.row .rb.hidden{background:repeating-linear-gradient(45deg,#ECE6F5 0 .6rem,#F7F3FB .6rem 1.2rem);justify-content:center}
+.row .rb.hidden .q{flex:1;justify-content:center;color:var(--ink);font-weight:700;overflow:visible}
+.row.done .fg,.row.done .fb{color:#888}
+.row.now .rb.hidden .q b{font-size:1.25rem;color:#E0245E;display:inline-block;margin:0 .2rem}
+.bump{animation:bump .35s}
+.rv-bar{animation:grow 1.3s cubic-bezier(.3,1.3,.5,1) both}@keyframes grow{from{width:50%;filter:grayscale(1) brightness(1.5)}}
+.rv{animation:fadein .5s both}@keyframes fadein{from{opacity:0;transform:scale(.4)}}
+.row em{font-style:normal}
+.stage>.crowd{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .1rem;min-height:1.6rem;max-height:3.4rem;overflow:hidden;margin:.3rem 2rem 0}
 /* 揭曉的印章 */
 .duel{position:relative}
 .stamp{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-8deg);z-index:5;background:#fff;color:#E0245E;border:.4rem solid #E0245E;border-radius:1.2rem;padding:.5rem 1.4rem;font-size:2.6rem;line-height:1.2;font-weight:700;text-align:center;box-shadow:0 0 0 .35rem #fff,0 10px 0 .35rem var(--ink);animation:stamp .55s cubic-bezier(.2,1.8,.4,1) both,kbob 1.2s .6s ease-in-out infinite alternate}
@@ -2637,7 +2648,7 @@ button:disabled{opacity:.35;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><h1>輔大經濟 特色擂台賽<small>哪個特色讓你最心動？</small></h1>
-  <div class="score"><span class="g"><b id="sg">0</b></span><span id="ng"></span><i>VS</i><span id="nb"></span><span class="b"><b id="sb">0</b></span></div></header>
+  <div class="score"><span>已收到</span><b id="sg">0</b><span>票　第</span><b id="sb">–</b><span>/ 10 題</span></div></header>
 <main><ol id="list"></ol><section class="stage" id="stage"></section></main>
 <footer><div class="mq" id="mq" title="放大 QR code"></div><span id="info"></span><span class="grow"></span>
   <button id="snd" title="音效">🔊</button><button id="back">上一步</button><button id="reset">重新開始</button><button class="go" id="go">開始</button></footer>
@@ -2647,7 +2658,7 @@ button:disabled{opacity:.35;cursor:default}
 // （STUDENT_URL 和 BROKERS 由 build.js 帶入 config.js）
 const SAVE = 'debate1';
 let room = randomId(5), broker = -1, net = null, online = false, problem = '', restored = false;
-// ph：lobby 等人、q 投票中、rev 揭曉這一題、end 10 題比分、truth 揭曉真相（兩個都是輔大經濟）＋主任總結；cur：第幾題（0 起算）
+// ph：lobby 等人、q 投票中（沒有對錯、不揭曉）、end 10 題長條＋主任講解；cur：第幾題（0 起算）
 let S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' };
 const save = () => { try { sessionStorage.setItem(SAVE, JSON.stringify({ room, broker, S })); } catch {} };
 try { // 不小心重新整理時，接回原本那一場
@@ -2659,7 +2670,7 @@ const base = () => 'fjuecon-debate/' + room;
 
 // 票數：每一題 [女生, 男生]
 const count = i => { const c = [0, 0]; for (const p of Object.values(S.players)) { const v = p.v[i]; if (v === 'g') c[0]++; else if (v === 'b') c[1]++; } return c; };
-const shown = i => i < S.cur || (i === S.cur && (S.ph === 'rev' || S.ph === 'end' || S.ph === 'truth'));
+const shown = i => S.ph === 'end'; // 10 題都投完才公布比例（之前只顯示已投幾票）
 const winner = i => { const [g, b] = count(i); return g > b ? 'g' : b > g ? 'b' : 'tie'; };
 function score() { const s = { g: 0, b: 0 }; TOPICS.forEach((_, i) => { if (shown(i)) { const w = winner(i); if (w !== 'tie') s[w]++; } }); return s; }
 
@@ -2667,8 +2678,8 @@ function score() { const s = { g: 0, b: 0 }; TOPICS.forEach((_, i) => { if (show
 const ctl = {
   start() { if (S.ph === 'lobby') { S.ph = 'q'; S.cur = 0; S.sp = ''; } },
   reveal() { if (S.ph === 'q') { S.ph = 'rev'; S.sp = ''; } },
-  next() { if (S.ph === 'end') { S.ph = 'truth'; return; } if (S.ph !== 'rev') return; if (S.cur < TOPICS.length - 1) { S.cur++; S.ph = 'q'; S.sp = ''; } else S.ph = 'end'; }, // end 比分 → truth 揭曉真相
-  back() { if (S.ph === 'rev') S.ph = 'q'; else if (S.ph === 'end') S.ph = 'rev'; else if (S.ph === 'truth') S.ph = 'end'; }, // 按錯時退回一步，票數不會消失
+  next() { if (S.ph !== 'q') return; if (S.cur < TOPICS.length - 1) { S.cur++; S.sp = ''; } else S.ph = 'end'; }, // 10 題後 end：10 條長條，請主任講解
+  back() { if (S.ph === 'end') S.ph = 'q'; else if (S.ph === 'q' && S.cur > 0) { S.cur--; S.sp = ''; } }, // 按錯時退回一步，票數不會消失
   speak(w) { if (S.ph === 'q') S.sp = S.sp === w ? '' : w; },
   reset() { restored = false; S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' }; room = randomId(5); if (net) { net.stop(); net = null; online = false; urls = []; go(); } }
 };
@@ -2700,7 +2711,7 @@ function state() {
   recent.forEach(([v, at], k) => { if (t - at < 10000) a[k] = v; else recent.delete(k); });
   return {
     ph: S.ph, cur: S.cur, sp: S.sp, n: Object.keys(S.players).length,
-    c: count(S.cur), nv: count(S.cur)[0] + count(S.cur)[1],
+    c: count(S.cur), nv: count(S.cur)[0] + count(S.cur)[1], tot: TOPICS.map((_, i) => i <= S.cur ? count(i)[0] + count(i)[1] : 0), // 只給總票數，10 題後才公布比例
     r: TOPICS.map((_, i) => shown(i) ? count(i) : null), sw: S.sw, sc: score(), a
   };
 }
@@ -2743,7 +2754,6 @@ try { // 用 Worker 計時：切到其他視窗時，瀏覽器不會讓廣播變
 </script>
 <script>
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-$('ng').textContent = NAMES.g + ' 人氣'; $('nb').textContent = NAMES.b + ' 人氣';
 const CROWN = `<div class="crown pop">💗 人氣</div>`; // 不是「贏」，只是比較多人選（兩個都是對的）
 const RING = `<svg class="ring" viewBox="0 0 1000 560" preserveAspectRatio="none"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   <g class="beam"><path d="M300 0 160 560H440Z" fill="url(#bm)"/></g><g class="beam beam2"><path d="M700 0 560 560H840Z" fill="url(#bm)"/></g>
@@ -2758,7 +2768,7 @@ function render() {
   const o = state(), url = urls[0] || '';
   if (url !== qrFor) { qrFor = url; if (url) { qr($('mq'), url); qr($('qr2'), url); } else $('mq').innerHTML = ''; }
   document.body.classList.toggle('ph-end', o.ph !== 'lobby');
-  $('sg').textContent = o.sc.g; $('sb').textContent = o.sc.b;
+  $('sg').textContent = o.ph === 'lobby' ? 0 : o.tot.reduce((n, x) => n + x, 0); $('sb').textContent = o.ph === 'lobby' ? '–' : o.ph === 'end' ? 10 : o.cur + 1;
   $('info').innerHTML = (online ? `${o.n} 人已加入${restored ? '　<span class="warn">（這是接回的上一場；要開新的一場，請連按兩次「重新開始」）</span>' : ''}` : `<span class="warn">${esc(problem || '連線中…')}</span>`);
   // 左邊列表
   $('list').innerHTML = TOPICS.map((t, i) => {
@@ -2768,74 +2778,57 @@ function render() {
   }).join('');
   // 按鈕
   const go = $('go');
-  go.textContent = { lobby: '開始第 1 題', q: '揭曉結果', rev: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '看 10 題結果', end: '揭曉真相 ✨', truth: '主任講解' }[o.ph];
-  go.disabled = busy || o.ph === 'truth' || (o.ph === 'lobby' && !online);
-  $('back').disabled = !(o.ph === 'rev' || o.ph === 'end' || o.ph === 'truth');
+  go.textContent = { lobby: '開始第 1 題', q: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '揭曉 10 題結果 ✨', end: '🎤 主任講解' }[o.ph];
+  go.disabled = busy || o.ph === 'end' || (o.ph === 'lobby' && !online);
+  $('back').disabled = !(o.ph === 'end' || (o.ph === 'q' && o.cur > 0));
   // 舞台（內容沒變就不重畫，動畫才不會一直重來）
   const key = JSON.stringify([o.ph, o.cur, o.sp, o.ph === 'lobby' ? o.n : 0, url, o.ph === 'end' || o.ph === 'truth' ? o.r : 0]);
   if (key !== last) { last = key; $('stage').innerHTML = o.ph === 'lobby' ? lobby(o, url) : o.ph === 'end' ? end(o) : o.ph === 'truth' ? truth(o) : duel(o); }
-  if (o.ph === 'q' || o.ph === 'rev') tug(o);
+  if (o.ph === 'q') tug(o);
 }
 function lobby(o, url) {
   return `<div class="lobby"><div class="qr" id="qr1"></div><div><h2>拿出手機<br>掃碼加入擂台！</h2><div class="n">${o.n} 人</div><div>已加入</div>
     <div class="duo">${chara('g', 'talk')}${chara('b', 'talk')}</div><div class="joined">${Array.from({ length: Math.min(o.n, 40) }, (_, i) => `<i>${ANIMALS[i % ANIMALS.length]}</i>`).join('')}${o.n > 40 ? `<b>+${o.n - 40}</b>` : ''}</div></div></div>`;
 }
 setInterval(() => { const el = $('qr1'); if (el && urls[0] && el.dataset.u !== urls[0]) { el.dataset.u = urls[0]; qr(el, urls[0]); } }, 300);
-function row(o, tp, i, truth) {
-    if (i > o.cur) return `<div class="row later"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span></div>`;
-    const now = i === o.cur && (o.ph === 'q' || o.ph === 'rev'), rr = o.r[i], g = rr ? pct(rr[0], rr[1]) : 50, win = rr ? (rr[0] > rr[1] ? 'g' : rr[1] > rr[0] ? 'b' : '') : '';
-    return `<div class="row ${now ? 'now' : ''}"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span>
-      <span class="fg ${win === 'g' || truth ? 'win' : ''}">${esc(tp.g[0])}${rr && !now ? `<small class="n">${rr[0]}票</small>` : ''}</span>
-      <span class="rb ${rr || now ? '' : 'empty'}"${now ? ' id="bar"' : ''}><i class="bg"${now ? ' id="bg"' : ''} style="width:${g}%">${rr && rr[0] ? g + '%' : ''}</i><i class="bb"${now ? ' id="bb"' : ''} style="width:${100 - g}%">${rr && rr[1] ? 100 - g + '%' : ''}</i>${now ? '<b class="knot" id="knot">🎀</b>' : ''}</span>
-      <span class="fb ${win === 'b' || truth ? 'win' : ''}">${rr && !now ? `<small class="n">${rr[1]}票</small>` : ''}${esc(tp.b[0])}</span>${truth ? `<span class="ok" style="animation-delay:${2.8 + i * .25}s">✔ 都有</span>` : ''}</div>`;
-  }
+function row(o, tp, i) {
+  // 每一題新增一條；投票中和投完都只顯示「已投幾票」，10 題後才一起揭曉比例
+  if (i > o.cur) return `<div class="row later"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span></div>`;
+  const now = i === o.cur && o.ph === 'q', rr = o.r[i];
+  if (!rr) return `<div class="row ${now ? 'now' : 'done'}"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span><span class="fg">💗 ${esc(tp.g[0])}</span>
+    <span class="rb hidden"${now ? ' id="bar"' : ''}><i class="q">${now ? `投票中… 已投 <b id="nv">${o.nv}</b> 票` : `已投 ${o.tot[i]} 票　🔒 最後揭曉`}</i></span><span class="fb">${esc(tp.b[0])} 💙</span></div>`;
+  const g = pct(rr[0], rr[1]), d = 1.2 + i * .45; // 揭曉時一條一條拉開
+  return `<div class="row"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span>
+    <span class="fg">${esc(tp.g[0])}<small class="n rv" style="animation-delay:${d + .9}s">${rr[0]}票</small></span>
+    <span class="rb"><i class="bg rv-bar" style="width:${g}%;animation-delay:${d}s"><em class="rv" style="animation-delay:${d + .9}s">${rr[0] ? g + '%' : ''}</em></i><i class="bb rv-bar" style="width:${100 - g}%;animation-delay:${d}s"><em class="rv" style="animation-delay:${d + .9}s">${rr[1] ? 100 - g + '%' : ''}</em></i></span>
+    <span class="fb"><small class="n rv" style="animation-delay:${d + .9}s">${rr[1]}票</small>${esc(tp.b[0])}</span></div>`;
+}
 function duel(o) {
   // 上面：10 題的長條，每一題新增一條；下面：小經和小濟介紹這一題
-  const t = TOPICS[o.cur], r = o.r[o.cur], w = r ? (r[0] > r[1] ? 'g' : r[1] > r[0] ? 'b' : 'tie') : '';
+  const t = TOPICS[o.cur], w = '';
   const mood = s => w ? (w === 'tie' || w === s ? 'win' : 'talk') : o.sp === s ? 'talk' : 'idle'; // 沒有輸家：兩邊都開心
   const cls = s => ['side', s, o.sp === s ? 'talking' : o.sp ? 'quiet' : ''].join(' ');
-  const side = s => `<div class="${cls(s)}" onclick="ctl.speak('${s}');render()"><div class="who">${w === s ? CROWN : ''}<span id="a${s}" data-m="${mood(s)}">${chara(s, mood(s))}</span><span class="nm">${s === 'g' ? NAMES.g : NAMES.b}</span><div class="hearts" id="h${s}"></div><b class="cnt" id="k${s}">0</b></div>
-    <div class="bubble pop"><big>${esc(t[s][0])}</big><span>${esc(t[s][1])}</span><div class="crowd" id="c${s}"></div></div></div>`;
-  return RING + `<div class="rows">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div><p id="tp"></p>
+  const side = s => `<div class="${cls(s)}" onclick="ctl.speak('${s}');render()"><div class="who"><span id="a${s}" data-m="${mood(s)}">${chara(s, mood(s))}</span><span class="nm">${s === 'g' ? NAMES.g : NAMES.b}</span><div class="hearts" id="h${s}"></div></div>
+    <div class="bubble pop"><big>${esc(t[s][0])}</big><span>${esc(t[s][1])}</span></div></div>`;
+  return RING + `<div class="rows">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div><div class="crowd" id="crowd"></div><p id="tp"></p>
     <div class="duel">${side('g')}<div class="vs"><small>第 ${o.cur + 1} 題</small>${esc(t.t)}<b>VS</b></div>${side('b')}</div>`;
 }
 const ANIMALS = ['🐶', '🐱', '🐰', '🐼', '🦊', '🐻', '🐨', '🐯', '🐸', '🐵', '🐹', '🐧', '🐤', '🦄', '🐷', '🐮'];
 let crowdFor = -1, had = [0, 0];
 function tug(o) {
-  const bar = $('bar'); if (!bar || !$('cg')) return;
-  const live = o.c, r = o.r[o.cur], c = r || live;
-  if (crowdFor !== o.cur || !$('cg').dataset.t) { crowdFor = o.cur; had = [0, 0]; $('cg').dataset.t = 1; }
-  // 每一票都會有一隻小動物跳進那一邊的觀眾席
-  ['g', 'b'].forEach((s, k) => {
-    const box = $('c' + s); let d = c[k] - had[k]; had[k] = c[k]; $('k' + s).textContent = c[k];
-    if (d) { const n = $('k' + s); n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
-    for (; d > 0; d--) { if (box.children.length >= 48) break; const a = document.createElement('i'); a.textContent = ANIMALS[Math.random() * ANIMALS.length | 0]; a.style.animationDelay = (Math.random() * .25) + 's'; box.appendChild(a); }
-    for (; d < 0; d++) if (box.lastChild && box.children.length > c[k]) box.lastChild.remove();
-  });
-  const g = c[0] + c[1] ? pct(c[0], c[1]) : 50;
-  bar.classList.toggle('empty', !(c[0] + c[1]));
-  $('bg').style.width = g + '%'; $('bb').style.width = (100 - g) + '%'; $('knot').style.left = g + '%';
-  bar.parentNode.querySelector('.fg').classList.toggle('lead', c[0] > c[1]); bar.parentNode.querySelector('.fb').classList.toggle('lead', c[1] > c[0]);
-  $('bg').textContent = c[0] ? `${g}%` : ''; $('bb').textContent = c[1] ? `${100 - g}%` : '';
-  bar.classList.toggle('final', !!r);
-  if (!r && !o.sp) { const lead = c[0] > c[1] ? 'g' : c[1] > c[0] ? 'b' : ''; // 領先的一邊會開心地揮手
-    ['g', 'b'].forEach(s => { const el = $('a' + s), m = lead === s ? 'talk' : 'idle'; if (el && el.dataset.m !== m) { el.dataset.m = m; el.innerHTML = chara(s, m); } }); }
-  if (!r) { $('tp').innerHTML = `手機投票中… 已投 <b>${o.nv}</b> / ${o.n} 人　<small>（點角色可切換誰在說話）</small>`; return; }
-  const w = r[0] > r[1] ? NAMES.g : r[1] > r[0] ? NAMES.b : '';
-  $('tp').innerHTML = `${NAMES.g} <b>${r[0]}</b> 票 : <b>${r[1]}</b> 票 ${NAMES.b}　${w ? `這一題比較多人選 <b>${w}</b> ${w === NAMES.g ? '💗' : '💙'}` : '兩邊一樣多人選！'}${o.sw[o.cur] ? `　（${o.sw[o.cur]} 人被說服換邊）` : ''}`;
+  const nv = $('nv'); if (!nv || !$('crowd')) return;
+  if (crowdFor !== o.cur) { crowdFor = o.cur; had = [0, 0]; $('crowd').innerHTML = ''; }
+  let d = o.nv - had[0]; had[0] = o.nv; nv.textContent = o.nv;
+  if (d) { nv.classList.remove('bump'); void nv.offsetWidth; nv.classList.add('bump'); }
+  const box = $('crowd'); // 每一票都有一隻小動物跳進觀眾席（不分哪一邊，不洩漏結果）
+  for (; d > 0; d--) { if (box.children.length >= 90) break; const a = document.createElement('i'); a.textContent = ANIMALS[Math.random() * ANIMALS.length | 0]; a.style.animationDelay = (Math.random() * .25) + 's'; box.appendChild(a); }
+  $('tp').innerHTML = `已投 <b>${o.nv}</b> / ${o.n} 人　<small>（結果 10 題後一起揭曉・點角色可切換誰在說話）</small>`;
 }
 function end(o) {
-  const sc = o.sc, champ = sc.g > sc.b ? 'g' : sc.b > sc.g ? 'b' : '';
-  return `<div class="final">${RING}<h2 class="pop">10 題投票結果　<small>較多人選的題數</small>　<span class="g">${NAMES.g} ${sc.g}</span> : <span class="b">${sc.b} ${NAMES.b}</span></h2>
-    <div class="rows big">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div>
-    <div class="foot"><span class="mini">${chara('g', 'win')}</span><p class="tease">${champ ? `${champ === 'g' ? NAMES.g : NAMES.b} 有比較多題比較多人選` : '兩邊一樣受歡迎'}　……可是，到底哪一邊才對呢？🤔</p><span class="mini">${chara('b', 'win')}</span></div></div>`;
-}
-function truth(o) {
   const total = o.r.reduce((n, r) => n + (r ? r[0] + r[1] : 0), 0);
-  return `<div class="final truth">${RING}<div class="stamp">✔ 兩個都對！<br>都是輔大經濟</div>
-    <h2>其實……兩邊說的<span class="hl">都是輔大經濟</span>！</h2>
-    <div class="rows big">${TOPICS.map((tp, i) => row(o, tp, i, true)).join('')}</div>
-    <div class="foot"><span class="mini">${chara('g', 'win')}</span><div class="banner">20 個特色，輔大經濟全部都有！　今天收到 <b>${total}</b> 個心動 💗💙</div><span class="mini">${chara('b', 'win')}</span><div class="boss">🎤 請主任為我們講解</div></div></div>`;
+  return `<div class="final">${RING}<h2 class="pop">10 題投票結果　<small>大家一共送出 ${total} 票 💗💙</small></h2>
+    <div class="rows big">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div>
+    <div class="foot"><span class="mini">${chara('g', 'win')}</span><div class="boss rv" style="animation-delay:6s">🎤 請主任為我們講解</div><span class="mini">${chara('b', 'win')}</span></div></div>`;
 }
 // 加油的愛心
 setInterval(() => {
@@ -2866,15 +2859,11 @@ let busy = false;
 $('go').onclick = () => {
   if (busy) return; const p = S.ph;
   if (p === 'lobby') { ctl.start(); ding(); }
-  else if (p === 'q') { // 先打鼓 2 秒，再揭曉
-    busy = true; $('go').disabled = true; drumroll(2); $('stage').classList.add('shake');
-    const d = document.createElement('div'); d.className = 'drum'; d.innerHTML = '<div>揭曉！🥁</div>'; document.body.appendChild(d);
-    setTimeout(() => { d.remove(); $('stage').classList.remove('shake'); ctl.reveal(); busy = false; render(); fanfare(); confetti(); }, 2000);
-  } else if (p === 'rev') { ctl.next(); if (S.ph === 'end') { fanfare(); setTimeout(() => confetti(160), 300); } else ding(); }
-  else if (p === 'end') { // 最後的大揭曉：其實兩個都是輔大經濟
-    busy = true; $('go').disabled = true; drumroll(2.6); $('stage').classList.add('shake');
-    const d = document.createElement('div'); d.className = 'drum'; d.innerHTML = '<div>其實……🥁</div>'; document.body.appendChild(d);
-    setTimeout(() => { d.remove(); $('stage').classList.remove('shake'); ctl.next(); busy = false; render(); fanfare(); setTimeout(fanfare, 700); confetti(260); }, 2600);
+  else if (p === 'q' && S.cur < TOPICS.length - 1) { ctl.next(); ding(); } // 不揭曉，直接下一題
+  else if (p === 'q') { // 10 題都投完：打鼓，再一條一條揭曉
+    busy = true; $('go').disabled = true; drumroll(2.4); $('stage').classList.add('shake');
+    const d = document.createElement('div'); d.className = 'drum'; d.innerHTML = '<div>揭曉 10 題結果！🥁</div>'; document.body.appendChild(d);
+    setTimeout(() => { d.remove(); $('stage').classList.remove('shake'); ctl.next(); busy = false; render(); setTimeout(fanfare, 5600); setTimeout(() => confetti(200), 5800); }, 2400);
   }
   render();
 };
