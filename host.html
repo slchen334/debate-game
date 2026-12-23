@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
+const VERSION = "mxzv8r04";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -2643,13 +2644,13 @@ button:disabled{opacity:.35;cursor:default}
 // 大螢幕：擂台賽的進行都在這個網頁裡，手機透過公用轉送服務連進來
 // （STUDENT_URL 和 BROKERS 由 build.js 帶入 config.js）
 const SAVE = 'debate1';
-let room = randomId(5), broker = -1, net = null, online = false, problem = '';
+let room = randomId(5), broker = -1, net = null, online = false, problem = '', restored = false;
 // ph：lobby 等人、q 投票中、rev 揭曉這一題、end 10 題比分、truth 揭曉真相（兩個都是輔大經濟）＋主任總結；cur：第幾題（0 起算）
 let S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' };
 const save = () => { try { sessionStorage.setItem(SAVE, JSON.stringify({ room, broker, S })); } catch {} };
 try { // 不小心重新整理時，接回原本那一場
   const s = JSON.parse(sessionStorage.getItem(SAVE));
-  if (s && s.broker >= 0 && s.broker < BROKERS.length && (s.S.ph !== 'lobby' || Object.keys(s.S.players).length)) ({ room, broker, S } = s);
+  if (s && s.broker >= 0 && s.broker < BROKERS.length && (s.S.ph !== 'lobby' || Object.keys(s.S.players).length)) { ({ room, broker, S } = s); restored = true; }
 } catch {}
 addEventListener('pagehide', save);
 const base = () => 'fjuecon-debate/' + room;
@@ -2667,7 +2668,7 @@ const ctl = {
   next() { if (S.ph === 'end') { S.ph = 'truth'; return; } if (S.ph !== 'rev') return; if (S.cur < TOPICS.length - 1) { S.cur++; S.ph = 'q'; S.sp = ''; } else S.ph = 'end'; }, // end 比分 → truth 揭曉真相
   back() { if (S.ph === 'rev') S.ph = 'q'; else if (S.ph === 'end') S.ph = 'rev'; else if (S.ph === 'truth') S.ph = 'end'; }, // 按錯時退回一步，票數不會消失
   speak(w) { if (S.ph === 'q') S.sp = S.sp === w ? '' : w; },
-  reset() { S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' }; room = randomId(5); if (net) { net.stop(); net = null; online = false; urls = []; go(); } }
+  reset() { restored = false; S = { ph: 'lobby', cur: 0, players: {}, sw: TOPICS.map(() => 0), ch: TOPICS.map(() => [0, 0]), sp: '' }; room = randomId(5); if (net) { net.stop(); net = null; online = false; urls = []; go(); } }
 };
 
 // 手機傳來的訊息
@@ -2710,7 +2711,7 @@ function flush() {
 
 // 連線：送一則訊息給自己，收得到才算真的接通
 let urls = [];
-function connected() { online = true; problem = ''; urls = [STUDENT_URL + '#' + room + '.' + broker]; }
+function connected() { online = true; problem = ''; urls = [STUDENT_URL + '?v=' + VERSION + '#' + room + '.' + broker]; } // ?v= 讓手機一定拿到最新的網頁
 function client(i, onEcho) {
   const up = base() + '/up', myRoom = room;
   const c = mqtt(BROKERS[i], [up], () => c.publish(up, { k: 'echo', id: myRoom }), (topic, m) => {
@@ -2756,7 +2757,7 @@ function render() {
   if (url !== qrFor) { qrFor = url; if (url) { qr($('mq'), url); qr($('qr2'), url); } else $('mq').innerHTML = ''; }
   document.body.classList.toggle('ph-end', o.ph !== 'lobby');
   $('sg').textContent = o.sc.g; $('sb').textContent = o.sc.b;
-  $('info').innerHTML = (online ? `${o.n} 人已加入` : `<span class="warn">${esc(problem || '連線中…')}</span>`);
+  $('info').innerHTML = (online ? `${o.n} 人已加入${restored ? '　<span class="warn">（這是接回的上一場；要開新的一場，請連按兩次「重新開始」）</span>' : ''}` : `<span class="warn">${esc(problem || '連線中…')}</span>`);
   // 左邊列表
   $('list').innerHTML = TOPICS.map((t, i) => {
     const r = o.r[i], cls = i === o.cur && o.ph !== 'lobby' && o.ph !== 'end' ? 'now' : r ? 'done' : '';

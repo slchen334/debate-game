@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
+const VERSION = "mxzv8r04";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -184,6 +185,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 4px}
 @keyframes kjump{0%{transform:translateY(0) scale(1.06,.92)}40%{transform:translateY(-26px) scale(.95,1.06) rotate(-4deg)}100%{transform:translateY(-30px) rotate(4deg)}}
 .mylist{list-style:none;padding:0;margin:8px 0}.mylist li{background:#fff;border-radius:14px;padding:6px 10px;margin:6px 0;display:grid;gap:2px;font-size:15px}
 .mylist li b{font-size:14px;color:#5a5470}.mylist .pk{background:#FFE58A;border-radius:8px;padding:0 6px;font-weight:700}
+#gone{position:sticky;top:0;z-index:9;background:#E0245E;color:#fff;padding:12px 16px;font-size:17px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><span>輔大經濟 特色擂台賽</span><small id="prog"></small></header>
@@ -269,7 +271,11 @@ else {
   }, () => {});
   setInterval(() => { if (me.acked < me.ver) send(); }, 2000);   // 沒收到確認就重送
   setInterval(send, 15000);                                       // 讓大螢幕知道你還在
-  setInterval(() => { if (Date.now() - lastMsg > 7000) net.poke(); }, 3000);
+  setInterval(() => {
+    if (Date.now() - lastMsg > 7000) net.poke();
+    if (S && Date.now() - lastMsg > 20000 && !$('gone')) { const d = document.createElement('div'); d.id = 'gone'; d.innerHTML = '<b>收不到大螢幕的訊息</b><br>大螢幕可能已經「重新開始」了，請重新掃描大螢幕上的 QR code'; document.body.prepend(d); }
+    if ($('gone') && Date.now() - lastMsg < 5000) $('gone').remove();
+  }, 3000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { net.poke(); send(); } });
 }
 </script></body></html>
