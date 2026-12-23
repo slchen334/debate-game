@@ -182,6 +182,8 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 4px}
 @keyframes kslump{from{transform:rotate(-2deg) scale(.96,.94)}to{transform:rotate(2deg) scale(.97,.95)}}
 @keyframes kswing{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 @keyframes kjump{0%{transform:translateY(0) scale(1.06,.92)}40%{transform:translateY(-26px) scale(.95,1.06) rotate(-4deg)}100%{transform:translateY(-30px) rotate(4deg)}}
+.mylist{list-style:none;padding:0;margin:8px 0}.mylist li{background:#fff;border-radius:14px;padding:6px 10px;margin:6px 0;display:grid;gap:2px;font-size:15px}
+.mylist li b{font-size:14px;color:#5a5470}.mylist .pk{background:#FFE58A;border-radius:8px;padding:0 6px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><span>輔大經濟 特色擂台賽</span><small id="prog"></small></header>
@@ -213,7 +215,7 @@ function render(force) {
   if (!S) return;
   $('prog').textContent = S.ph === 'q' || S.ph === 'rev' ? `第 ${S.cur + 1} / ${TOPICS.length} 題` : S.n + ' 人';
   const mine = me.v[S.cur], acked = me.acked >= me.ver;
-  const key = JSON.stringify([S.ph, S.cur, mine, S.ph === 'lobby' ? S.n : 0, S.ph === 'rev' || S.ph === 'end' ? S.r : 0]);
+  const key = JSON.stringify([S.ph, S.cur, mine, S.ph === 'lobby' ? S.n : 0, S.ph === 'rev' || S.ph === 'end' || S.ph === 'truth' ? S.r : 0]);
   if (key === last && !force) { const m = $('msg'); if (m) m.textContent = msg(mine, acked); return; }
   const fresh = !last || JSON.parse(last)[0] !== S.ph || JSON.parse(last)[1] !== S.cur; last = key;
   const t = TOPICS[S.cur];
@@ -235,8 +237,15 @@ function render(force) {
     let same = 0, n = 0; TOPICS.forEach((_, i) => { const r = S.r[i], v = me.v[i]; if (r && v) { n++; if ((v === 'g' && r[0] >= r[1]) || (v === 'b' && r[1] >= r[0])) same++; } });
     const sc = S.sc, w = sc.g > sc.b ? 'g' : sc.b > sc.g ? 'b' : '';
     h = `<h1>10 題結束！</h1><div class="hero">${w ? chara(w, 'win') : `<div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>`}</div>
-      <p style="text-align:center;font-size:22px;font-weight:700">${w ? NM(w) + ' 獲勝！' : '平手！'}　${NAMES.g} ${sc.g} : ${sc.b} ${NAMES.b}</p>
-      <p>你投了 ${n} 題，其中 <b class="big">${same}</b> 題和大多數同學一樣心動。</p><p class="note">看大螢幕，聽主任總結輔大經濟的特色 🎤</p>`;
+      <p style="text-align:center;font-size:22px;font-weight:700">${NAMES.g} ${sc.g} : ${sc.b} ${NAMES.b}　${w ? NM(w) + ' 贏比較多題！' : '平手！'}</p>
+      <p>你投了 ${n} 題，其中 <b class="big">${same}</b> 題和大多數同學一樣心動。</p><p class="note">可是……等一下，看大螢幕 👀</p>`;
+  } else if (S.ph === 'truth') { // 揭曉：兩邊說的都是輔大經濟
+    const list = TOPICS.map((t, i) => { const v = me.v[i]; return `<li><b>${esc(t.t)}</b><span class="${v === 'g' ? 'pk' : ''}">💗 ${esc(t.g[0])}</span><span class="${v === 'b' ? 'pk' : ''}">💙 ${esc(t.b[0])}</span></li>`; }).join('');
+    h = `<h1>其實……兩個都對！</h1><div class="duo">${chara('g', 'win')}${chara('b', 'win')}</div>
+      <p style="text-align:center;font-size:21px;font-weight:700">20 個特色，<span style="color:#E0245E">輔大經濟全部都有</span> ✔</p>
+      <p class="note">底色是你投的；沒投的那一邊，輔大經濟也有喔！可以截圖留念 📸</p><ul class="mylist">${list}</ul>
+      <p class="note" style="text-align:center">看大螢幕，聽主任講解 🎤</p>`;
+    if (party !== 'truth') { party = 'truth'; setTimeout(confetti, 300); }
   }
   $('app').innerHTML = h; $('app').className = fresh ? 'anim' : '';
 }
