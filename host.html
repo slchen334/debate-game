@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <script>
 const STUDENT_URL = "https://slchen334.github.io/debate-game/";
-const VERSION = "my02xzl7";
+const VERSION = "my0zl66m";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 
 </script><script>
@@ -2371,7 +2371,7 @@ const TOPICS = [
   { t: '有錢拿嗎？', g: ['獎學金很多種', '書卷獎最高一萬元'], b: ['教育部百億圓夢', '學長姐拿到補助去圓夢'] },
   { t: '想快點起跑？', g: ['五年拿學士＋碩士', '省一年時間'], b: ['暑假去企業實習', '喬山、元大、群益'] },
   { t: '想看世界？', g: ['姊妹校交換', '出國念一學期'], b: ['海外企業參訪', '新加坡、上海、香港'] },
-  { t: '實力在哪裡？', g: ['老師研究很強', '多位老師獲國科會獎勵'], b: ['群益證券投資比賽全國第三名', '學長姐真的會投資'] }
+  { t: '實力在哪裡？', g: ['老師研究很強', '多位老師獲國科會獎勵'], b: ['統一證券投資比賽全國第三名', '學長姐真的會投資'] }
 ];
 const NAMES = { g: '小經', b: '小濟' }; // 兩位主持角色的名字（畫面上顯示）
 
@@ -2483,10 +2483,10 @@ header h1 small{font-size:1rem;color:#FFC93C;margin-left:.6rem}
 .score b{background:#FFB400;color:var(--ink)}.score span{font-size:1.15rem}
 .score i{font-style:normal;color:#FFC93C}
 main{position:relative;display:grid;grid-template-columns:17.5rem 1fr;min-height:0}
-.timer{position:absolute;left:50%;bottom:.5rem;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:.6rem}
+.timer{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);z-index:4;display:none;flex-direction:column-reverse;align-items:center;gap:.4rem}
 body.ph-q .timer{display:flex}
-.clock{display:flex;align-items:baseline;justify-content:center;gap:.2rem;min-width:7.5rem;padding:.15rem 1.2rem;background:#fff;border:5px solid var(--ink);border-radius:2rem;box-shadow:0 5px 0 var(--ink);cursor:pointer;font-weight:700}
-.clock b{font-size:2.6rem;line-height:1.1;font-variant-numeric:tabular-nums}.clock small{font-size:1.1rem}
+.clock{display:flex;align-items:baseline;justify-content:center;gap:.2rem;min-width:9rem;padding:.15rem 1.2rem;background:#fff;border:5px solid var(--ink);border-radius:2rem;box-shadow:0 5px 0 var(--ink);cursor:pointer;font-weight:700}
+.clock b{font-size:3.2rem;line-height:1.1;font-variant-numeric:tabular-nums}.clock small{font-size:1.1rem}
 .clock.idle{background:#FFF6C8}.clock.idle:before{content:"⏱";font-size:1.6rem;align-self:center}
 .clock.run{background:#fff}.clock.hurry{background:#E0245E;color:#fff;animation:bump .5s infinite}
 .clock.done{background:var(--ink);color:#FFC93C}
@@ -2663,6 +2663,37 @@ ol li.now .no{background:#FFB400;color:var(--ink)}
 .hug{display:flex;justify-content:center;gap:0}.hug svg{height:8rem;width:auto;overflow:visible}
 .banner{display:inline-block;background:#E0245E;color:#fff;border:4px solid var(--ink);border-radius:1rem;padding:.2rem 1.2rem;font-size:1.3rem;line-height:1.3;transform:rotate(-2deg);margin:-.6rem 0 .3rem}
 .banner b{font-size:2rem}.champ .sub{font-size:1.1rem}.champ .sub b{font-size:1.5rem;color:#E0245E}
+/* 即時開票（每一題） */
+.strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(10,1fr);gap:.35rem;margin:.1rem 0 0}
+.chip{display:flex;flex-direction:column;gap:.15rem;background:#fff8;border:2px dashed #0003;border-radius:.7rem;padding:.15rem .4rem;font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;opacity:.6}
+.chip b{display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--ink);color:#fff;font-size:.72rem;margin-right:.25rem}
+.chip u{display:flex;height:.5rem;border-radius:1rem;overflow:hidden;background:#ddd}.chip u i{background:var(--pink)}.chip u s{flex:1;background:var(--blue)}
+.chip.done{opacity:1;background:#fff;border:2px solid var(--ink)}
+.chip.now{opacity:1;background:#FFB400;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);transform:translateY(-.1rem)}
+.qtitle{position:relative;z-index:1;text-align:center;font-size:2.7rem;font-weight:700;line-height:1.1;margin:.45rem 0 .1rem;text-shadow:0 3px 0 #fff}
+.qtitle small{display:inline-block;vertical-align:middle;font-size:1.1rem;background:var(--ink);color:#FFC93C;border-radius:2rem;padding:.1rem .8rem;margin-right:.6rem;text-shadow:none}
+.live{position:relative;z-index:1;display:grid;grid-template-columns:9rem 1fr 9rem;align-items:center;gap:1rem;margin-top:.3rem}
+.live .cnt{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:6.2rem;border:5px solid var(--ink);border-radius:1.4rem;color:#fff;box-shadow:0 6px 0 var(--ink);padding:0}
+.live .cnt:after{content:none}.live .cnt.g{background:var(--pink)}.live .cnt.b{background:var(--blue)}
+.live .cnt b{font-size:4rem;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}.live .cnt small{font-size:1.05rem}
+.lbar{position:relative;display:flex;height:4rem;border:5px solid var(--ink);border-radius:2.5rem;background:#fff;box-shadow:0 6px 0 var(--ink)}
+.lbar i{display:flex;align-items:center;font-style:normal;font-size:2rem;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;transition:width .9s cubic-bezier(.3,1.4,.5,1)}
+.lbar .bg{background:linear-gradient(#FF7AA2,var(--pink));border-radius:2.5rem 0 0 2.5rem;padding-left:1rem}.lbar .bb{background:linear-gradient(#6DB5F5,var(--blue));border-radius:0 2.5rem 2.5rem 0;justify-content:flex-end;padding-right:1rem}
+.lbar.empty i{filter:grayscale(1) brightness(1.7)}
+.lbar .knot{position:absolute;top:50%;font-size:3rem;transform:translate(-50%,-55%);transition:left .9s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 0 var(--ink))}
+.lbar:after{content:"";position:absolute;left:50%;top:-.7rem;bottom:-.7rem;border-left:3px dashed var(--ink);opacity:.35}
+.live #tp{margin:.55rem 0 0;font-size:1.3rem}.live #tp b{font-size:1.6rem}.live #tp .hot{color:#E0245E;font-weight:700;animation:bump .6s infinite}
+.crowd2{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:.4rem 1rem 0;height:4.6rem}
+.crowd2>div{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 .05rem;overflow:hidden;border-radius:1rem;padding:.1rem .3rem}
+.crowd2 .cg{flex-direction:row-reverse;background:#F0457A22}.crowd2 .cb{background:#2F8FE022}
+.crowd2 i{font-style:normal;font-size:1.4rem;line-height:1.5rem;animation:drop .55s cubic-bezier(.3,1.6,.5,1) both}.crowd2 i.st{animation:none}
+.crowd2 em{font-style:normal;font-weight:700;font-size:1.1rem;align-self:center;padding:0 .3rem}
+.stage .duel.v2{grid-template-columns:1fr 15rem 1fr;align-items:end;padding-bottom:.5rem}
+.stage .duel.v2 .who svg.chara{height:11rem}
+.stage .duel.v2 .vs{align-self:start;margin-top:.2rem}
+.stamp2{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%) rotate(-6deg);background:#fff;color:#E0245E;border:.4rem solid #E0245E;border-radius:1.2rem;padding:.4rem 1.6rem;font-size:3rem;font-weight:700;white-space:nowrap;box-shadow:0 0 0 .3rem #fff,0 8px 0 .3rem var(--ink);animation:stamp .55s cubic-bezier(.2,1.8,.4,1) both,stampout .7s 4s ease-in forwards;pointer-events:none}
+.stamp2 small{display:block;font-size:1.3rem;color:var(--ink);text-align:center}
+.live.closed .lbar{animation:pulse .6s 3}
 /* 底部 */
 footer{display:flex;align-items:center;gap:.8rem;padding:.5rem 1.4rem;background:var(--ink);color:#fff;font-size:1.1rem}
 footer .mq{background:#fff;padding:.2rem;border-radius:.3rem;width:3.2rem;height:3.2rem;cursor:pointer}
@@ -2726,7 +2757,7 @@ const base = () => 'fjuecon-debate/' + room;
 
 // 票數：每一題 [女生, 男生]
 const count = i => { const c = [0, 0]; for (const p of Object.values(S.players)) { const v = p.v[i]; if (v === 'g') c[0]++; else if (v === 'b') c[1]++; } return c; };
-const shown = i => S.ph === 'end'; // 10 題都投完才公布比例（之前只顯示已投幾票）
+const shown = i => S.ph === 'end' || (S.ph === 'q' && i <= S.cur); // 每一題都即時看得到票數，10 題後再一起總整理
 const winner = i => { const [g, b] = count(i); return g > b ? 'g' : b > g ? 'b' : 'tie'; };
 function score() { const s = { g: 0, b: 0 }; TOPICS.forEach((_, i) => { if (shown(i)) { const w = winner(i); if (w !== 'tie') s[w]++; } }); return s; }
 
@@ -2824,11 +2855,11 @@ const RING = `<svg class="ring" viewBox="0 0 1000 560" preserveAspectRatio="none
   <path d="M40 220Q500 236 960 220" fill="none" stroke="#F0457A" stroke-width="8"/><path d="M40 300Q500 316 960 300" fill="none" stroke="#fff" stroke-width="8"/><path d="M40 380Q500 396 960 380" fill="none" stroke="#2F8FE0" stroke-width="8"/>
   <circle cx="40" cy="166" r="14" fill="#FFB400" stroke="#1B1436" stroke-width="4"/><circle cx="960" cy="166" r="14" fill="#FFB400" stroke="#1B1436" stroke-width="4"/></svg>`;
 const pct = (a, b) => a + b ? Math.round(a * 100 / (a + b)) : 50;
-let qrFor = '', last = '';
-function qr(el, url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); el.innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); }
+let qrFor = '', qrSvg = '', last = '';
+const qrMake = url => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ scalable: true, margin: 0 }); };
 function render() {
   const o = state(), url = urls[0] || '';
-  if (url !== qrFor) { qrFor = url; if (url) { qr($('mq'), url); qr($('qr2'), url); } else $('mq').innerHTML = ''; }
+  if (url && url !== qrFor) { qrFor = url; qrSvg = qrMake(url); $('mq').innerHTML = $('qr2').innerHTML = qrSvg; const q1 = $('qr1'); if (q1) q1.innerHTML = qrSvg; } // 只在網址變了才重畫，不會閃
   document.body.classList.toggle('ph-end', o.ph !== 'lobby'); document.body.classList.toggle('ph-q', o.ph === 'q');
   showTimer(o);
   $('sg').textContent = o.ph === 'lobby' ? 0 : o.tot.reduce((n, x) => n + x, 0); $('sb').textContent = o.ph === 'lobby' ? '–' : o.ph === 'end' ? 10 : o.cur + 1;
@@ -2841,57 +2872,86 @@ function render() {
   }).join('');
   // 按鈕
   const go = $('go');
-  go.textContent = o.ph === 'q' && o.left === null && !o.closed ? '開始倒數 ⏱' : { lobby: '開始第 1 題', q: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '揭曉 10 題結果 ✨', end: '🎤 主任講解' }[o.ph];
+  go.textContent = o.ph === 'q' && o.left === null && !o.closed ? '開始倒數 ⏱' : { lobby: '開始第 1 題', q: o.cur < TOPICS.length - 1 ? '下一題 ▶' : '10 題總整理 ✨', end: '🎤 主任講解' }[o.ph];
   go.disabled = busy || o.ph === 'end' || (o.ph === 'lobby' && !online);
   $('back').disabled = !(o.ph === 'end' || (o.ph === 'q' && o.cur > 0));
   // 舞台（內容沒變就不重畫，動畫才不會一直重來）
-  const key = JSON.stringify([o.ph, o.cur, o.sp, o.ph === 'lobby' ? o.n : 0, url, o.ph === 'end' || o.ph === 'truth' ? o.r : 0]);
+  const key = JSON.stringify([o.ph, o.cur, o.sp, !!url, o.ph === 'q' && o.closed, o.ph === 'end' ? o.r : 0]); // 人數、票數不放進來：只更新數字，不整頁重畫
   if (key !== last) { last = key; $('stage').innerHTML = o.ph === 'lobby' ? lobby(o, url) : o.ph === 'end' ? end(o) : o.ph === 'truth' ? truth(o) : duel(o); }
   if (o.ph === 'q') tug(o);
+  if (o.ph === 'lobby') lobbyN(o);
 }
 function lobby(o, url) {
-  return `<div class="lobby"><div class="qr" id="qr1"></div><div><h2>拿出手機<br>掃碼加入擂台！</h2><div class="n">${o.n} 人</div><div>已加入</div>
-    <div class="duo">${chara('g', 'talk')}${chara('b', 'talk')}</div><div class="joined">${Array.from({ length: Math.min(o.n, 40) }, (_, i) => `<i>${ANIMALS[i % ANIMALS.length]}</i>`).join('')}${o.n > 40 ? `<b>+${o.n - 40}</b>` : ''}</div></div></div>`;
+  lobbyHad = 0;
+  return `<div class="lobby"><div class="qr" id="qr1">${qrSvg}</div><div><h2>拿出手機<br>掃碼加入擂台！</h2><div class="n"><span id="ln">${o.n}</span> 人</div><div>已加入</div>
+    <div class="duo">${chara('g', 'talk')}${chara('b', 'talk')}</div><div class="joined" id="joined"></div></div></div>`;
 }
-setInterval(() => { const el = $('qr1'); if (el && urls[0] && el.dataset.u !== urls[0]) { el.dataset.u = urls[0]; qr(el, urls[0]); } }, 300);
+let lobbyHad = 0;
+function lobbyN(o) { // 有人加入：只改數字、多一隻小動物，QR code 和角色不重畫
+  const ln = $('ln'), box = $('joined'); if (!ln || !box) return; ln.textContent = o.n;
+  for (; lobbyHad < Math.min(o.n, 40); lobbyHad++) { const a = document.createElement('i'); a.textContent = ANIMALS[lobbyHad % ANIMALS.length]; box.appendChild(a); }
+  let more = box.querySelector('b'); if (o.n > 40) { if (!more) { more = document.createElement('b'); box.appendChild(more); } more.textContent = '+' + (o.n - 40); } else if (more) more.remove();
+}
 function row(o, tp, i) {
   // 每一題新增一條；投票中和投完都只顯示「已投幾票」，10 題後才一起揭曉比例
   if (i > o.cur) return `<div class="row later"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span></div>`;
   const now = i === o.cur && o.ph === 'q', rr = o.r[i];
   if (!rr) return `<div class="row ${now ? 'now' : 'done'}"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span><span class="fg">💗 ${esc(tp.g[0])}</span>
     <span class="rb hidden"${now ? ' id="bar"' : ''}><i class="q">${now ? `投票中… 已投 <b id="nv">${o.nv}</b> 票` : `已投 ${o.tot[i]} 票　🔒 最後揭曉`}</i></span><span class="fb">${esc(tp.b[0])} 💙</span></div>`;
-  const g = pct(rr[0], rr[1]), d = 1.2 + i * .45; // 揭曉時一條一條拉開
+  const g = pct(rr[0], rr[1]), d = .6 + i * .3; // 揭曉時一條一條拉開
   return `<div class="row"><span class="no">${i + 1}</span><span class="tt">${esc(tp.t)}</span>
     <span class="fg">${esc(tp.g[0])}<small class="n rv" style="animation-delay:${d + .9}s">${rr[0]}票</small></span>
     <span class="rb"><i class="bg rv-bar" style="width:${g}%;animation-delay:${d}s"><em class="rv" style="animation-delay:${d + .9}s">${rr[0] ? g + '%' : ''}</em></i><i class="bb rv-bar" style="width:${100 - g}%;animation-delay:${d}s"><em class="rv" style="animation-delay:${d + .9}s">${rr[1] ? 100 - g + '%' : ''}</em></i></span>
     <span class="fb"><small class="n rv" style="animation-delay:${d + .9}s">${rr[1]}票</small>${esc(tp.b[0])}</span></div>`;
 }
 function duel(o) {
-  // 上面：10 題的長條，每一題新增一條；下面：小經和小濟介紹這一題
-  const t = TOPICS[o.cur], w = '';
-  const mood = s => w ? (w === 'tie' || w === s ? 'win' : 'talk') : o.sp === s ? 'talk' : 'idle'; // 沒有輸家：兩邊都開心
+  // 上：10 題進度條｜中：這一題即時開票（大數字＋拔河條＋兩邊排隊的小動物）｜下：小經、小濟介紹
+  const t = TOPICS[o.cur];
+  const mood = s => o.closed ? 'win' : o.sp === s ? 'talk' : 'idle'; // 沒有輸家：時間到兩邊都開心
   const cls = s => ['side', s, o.sp === s ? 'talking' : o.sp ? 'quiet' : ''].join(' ');
-  const side = s => `<div class="${cls(s)}" onclick="ctl.speak('${s}');render()"><div class="who"><span id="a${s}" data-m="${mood(s)}">${chara(s, mood(s))}</span><span class="nm">${s === 'g' ? NAMES.g : NAMES.b}</span><div class="hearts" id="h${s}"></div></div>
+  const side = s => `<div class="${cls(s)}" onclick="ctl.speak('${s}');render()"><div class="who"><span id="a${s}">${chara(s, mood(s))}</span><span class="nm">${s === 'g' ? NAMES.g : NAMES.b}</span><div class="hearts" id="h${s}"></div></div>
     <div class="bubble pop"><big>${esc(t[s][0])}</big><span>${esc(t[s][1])}</span></div></div>`;
-  return RING + `<div class="rows">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div><div class="crowd" id="crowd"></div><p id="tp"></p>
-    <div class="duel">${side('g')}<div class="vs"><small>第 ${o.cur + 1} 題</small>${esc(t.t)}<b>VS</b></div>${side('b')}</div>`;
+  const chips = TOPICS.map((tp, i) => { const r = o.r[i], g = r ? pct(r[0], r[1]) : 50;
+    return `<div class="chip ${i === o.cur ? 'now' : i < o.cur ? 'done' : ''}"><span><b>${i + 1}</b>${esc(tp.t)}</span>${i < o.cur && r ? `<u><i style="width:${g}%"></i><s></s></u>` : ''}</div>`; }).join('');
+  liveFor = -1;
+  return RING + `<div class="strip">${chips}</div><div class="qtitle pop" id="qt"><small>第 ${o.cur + 1} / 10 題</small>${esc(t.t)}</div>
+    <div class="live${o.closed ? ' closed' : ''}"><div class="cnt g"><b id="cg">0</b><small>💗 ${NAMES.g}</small></div>
+      <div><div class="lbar empty" id="lbar"><i class="bg" id="pg" style="width:50%"></i><i class="bb" id="pb" style="width:50%"></i><span class="knot" id="knot" style="left:50%">🎀</span></div><p id="tp"></p></div>
+      <div class="cnt b"><b id="cb">0</b><small>${NAMES.b} 💙</small></div></div>
+    <div class="crowd2"><div class="cg" id="crg"></div><div class="cb" id="crb"></div></div>
+    <div class="duel v2">${side('g')}<div class="vs"><b>VS</b></div>${side('b')}</div>
+    ${o.closed ? `<div class="stamp2">⏰ 投票結束！<small>💗 ${o.c[0]} 票 ： ${o.c[1]} 票 💙　兩邊都超受歡迎！</small></div>` : ''}`;
 }
 const ANIMALS = ['🐶', '🐱', '🐰', '🐼', '🦊', '🐻', '🐨', '🐯', '🐸', '🐵', '🐹', '🐧', '🐤', '🦄', '🐷', '🐮'];
-let crowdFor = -1, had = [0, 0];
+const CROWD_MAX = 66;
+let liveFor = -1, shownC = [0, 0];
+function fillCrowd(box, want, animate) { // 一隻小動物＝一票；票變少（有人換邊）就拿掉
+  let more = box.querySelector('em'); const show = Math.min(want, CROWD_MAX);
+  let have = box.querySelectorAll('i').length;
+  for (; have > show; have--) box.querySelector('i:last-of-type').remove();
+  for (; have < show; have++) { const a = document.createElement('i'); a.textContent = ANIMALS[Math.random() * ANIMALS.length | 0]; if (animate) a.style.animationDelay = (Math.random() * .25) + 's'; else a.className = 'st'; more ? box.insertBefore(a, more) : box.appendChild(a); }
+  if (want > CROWD_MAX) { if (!more) { more = document.createElement('em'); box.appendChild(more); } more.textContent = '+' + (want - CROWD_MAX); } else if (more) more.remove();
+}
 function tug(o) {
-  const nv = $('nv'); if (!nv || !$('crowd')) return;
-  if (crowdFor !== o.cur) { crowdFor = o.cur; had = [0, 0]; $('crowd').innerHTML = ''; }
-  let d = o.nv - had[0]; had[0] = o.nv; nv.textContent = o.nv;
-  if (d) { nv.classList.remove('bump'); void nv.offsetWidth; nv.classList.add('bump'); }
-  const box = $('crowd'); // 每一票都有一隻小動物跳進觀眾席（不分哪一邊，不洩漏結果）
-  for (; d > 0; d--) { if (box.children.length >= 90) break; const a = document.createElement('i'); a.textContent = ANIMALS[Math.random() * ANIMALS.length | 0]; a.style.animationDelay = (Math.random() * .25) + 's'; box.appendChild(a); }
-  $('tp').innerHTML = `已投 <b>${o.nv}</b> / ${o.n} 人　<small>（結果 10 題後一起揭曉・點角色可切換誰在說話）</small>`;
+  const cg = $('cg'); if (!cg) return;
+  const fresh = liveFor !== o.cur; // 剛畫好：數字直接到位，不重播動畫
+  if (fresh) { liveFor = o.cur; shownC = [...o.c]; }
+  [['cg', 0], ['cb', 1]].forEach(([id, k]) => { const el = $(id); el.textContent = o.c[k];
+    if (!fresh && o.c[k] > shownC[k]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
+  shownC = [...o.c];
+  const tot = o.c[0] + o.c[1], g = pct(o.c[0], o.c[1]);
+  $('lbar').classList.toggle('empty', !tot);
+  $('pg').style.width = g + '%'; $('pb').style.width = 100 - g + '%'; $('knot').style.left = g + '%';
+  $('pg').textContent = tot && g >= 10 ? g + '%' : ''; $('pb').textContent = tot && 100 - g >= 10 ? 100 - g + '%' : '';
+  fillCrowd($('crg'), o.c[0], !fresh); fillCrowd($('crb'), o.c[1], !fresh);
+  const gap = Math.abs(o.c[0] - o.c[1]);
+  $('tp').innerHTML = !tot ? '拿出手機，選你比較心動的一邊！' : `已投 <b>${tot}</b> / ${o.n} 人　` + (o.closed ? '開票完成 🎉' : gap === 0 ? '<span class="hot">平手！好激烈 🔥</span>' : gap <= 3 ? `<span class="hot">只差 ${gap} 票！🔥</span>` : `相差 ${gap} 票`);
 }
 function end(o) {
   const total = o.r.reduce((n, r) => n + (r ? r[0] + r[1] : 0), 0);
-  return `<div class="final">${RING}<h2 class="pop">10 題投票結果　<small>大家一共送出 ${total} 票 💗💙</small></h2>
+  return `<div class="final">${RING}<h2 class="pop">10 題總整理　<small>大家一共送出 ${total} 票 💗💙</small></h2>
     <div class="rows big">${TOPICS.map((tp, i) => row(o, tp, i)).join('')}</div>
-    <div class="foot"><span class="mini">${chara('g', 'win')}</span><div class="boss rv" style="animation-delay:6s">🎤 請主任為我們講解</div><span class="mini">${chara('b', 'win')}</span></div></div>`;
+    <div class="foot"><span class="mini">${chara('g', 'win')}</span><div class="boss rv" style="animation-delay:4.8s">🎤 請主任為我們講解</div><span class="mini">${chara('b', 'win')}</span></div></div>`;
 }
 // 加油的愛心
 setInterval(() => {
@@ -2926,8 +2986,8 @@ $('go').onclick = () => {
   else if (p === 'q' && S.cur < TOPICS.length - 1) { ctl.next(); ding(); } // 不揭曉，直接下一題
   else if (p === 'q') { // 10 題都投完：打鼓，再一條一條揭曉
     busy = true; $('go').disabled = true; drumroll(2.4); $('stage').classList.add('shake');
-    const d = document.createElement('div'); d.className = 'drum'; d.innerHTML = '<div>揭曉 10 題結果！🥁</div>'; document.body.appendChild(d);
-    setTimeout(() => { d.remove(); $('stage').classList.remove('shake'); ctl.next(); busy = false; render(); setTimeout(fanfare, 5600); setTimeout(() => confetti(200), 5800); }, 2400);
+    const d = document.createElement('div'); d.className = 'drum'; d.innerHTML = '<div>10 題總整理！🥁</div>'; document.body.appendChild(d);
+    setTimeout(() => { d.remove(); $('stage').classList.remove('shake'); ctl.next(); busy = false; render(); setTimeout(fanfare, 4400); setTimeout(() => confetti(200), 4600); }, 2400);
   }
   render();
 };
@@ -2943,7 +3003,7 @@ function showTimer(o) {
   document.querySelectorAll('#durs button').forEach(b => b.classList.toggle('on', +b.dataset.d === DUR));
 }
 let lastTick = 0;
-window.onTimeUp = () => { [0, .25, .5].forEach(t => tone(660, t, .2, 'square', .14)); render(); };
+window.onTimeUp = () => { [0, .25, .5].forEach(t => tone(660, t, .2, 'square', .14)); setTimeout(fanfare, 800); setTimeout(() => confetti(90), 800); render(); };
 $('clock').onclick = () => { if (!S.te && !S.closed) { ctl.timer(); ding(); render(); } };
 document.querySelectorAll('#durs button').forEach(b => b.onclick = () => { DUR = +b.dataset.d; localStorage.setItem('debate-dur', DUR); render(); });
 $('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; };
